@@ -20,14 +20,19 @@ class apb_rand_reg_write_read_test extends apb_base_test;
     virtual task run_phase(uvm_phase phase);
         super.run_phase(phase);        
         phase.raise_objection(this);
-            // Write all memories with random data
-      		for(int i=0; i< (`APB_SRAM_SIZE/4); i++) begin
+            // 1. 寫滿全部 64 個位址 (0x00 ~ 0x3F) 搭配隨機資料
+            for(int i=0; i < `APB_SRAM_SIZE; i++) begin
                 wr_data_2_mem(i, i, 0, 1);
             end
-            // read all memories after write
-      		for(int i=0; i< (`APB_SRAM_SIZE/4); i++) begin
+            // 2. 讀回全部 64 個位址進行比對
+            for(int i=0; i < `APB_SRAM_SIZE; i++) begin
                 rd_data_4m_mem(i, 0);
             end
+            // 3. 補測邊界位址與邊界資料 (0x00 與 0xFF)
+            wr_data_2_mem(8'h00, 8'h00, 0, 0);
+            rd_data_4m_mem(8'h00, 0);
+            wr_data_2_mem(8'h3F, 8'hFF, 0, 0);
+            rd_data_4m_mem(8'h3F, 0);
         phase.drop_objection(this);
     endtask: run_phase
     
