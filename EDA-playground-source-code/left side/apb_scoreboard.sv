@@ -15,12 +15,32 @@ class apb_scoreboard extends uvm_scoreboard;
     uvm_analysis_imp_drv2scb#(apb_seq_item, apb_scoreboard)     ap_drv2scb;     // driver to scoreboard
     uvm_analysis_imp_mntr2scb#(apb_seq_item, apb_scoreboard)    ap_mntr2scb;    /// monitor to scoreboard
 
+    // [Added for Coverage] Functional Coverage group
+    apb_seq_item cov_item;
+
+    covergroup apb_cg;
+        cp_op : coverpoint cov_item.op_type;
+        cp_addr : coverpoint cov_item.ADDR {
+            bins zero_addr = {8'h00};
+            bins low_addr  = {[8'h01:8'h1F]};
+            bins high_addr = {[8'h20:8'h3E]};
+            bins max_addr  = {8'h3F};
+        }
+        cp_data : coverpoint cov_item.DATA {
+            bins all_zero = {8'h00};
+            bins all_ones = {8'hFF};
+            bins others   = default;
+        }
+        cross_op_addr : cross cp_op, cp_addr;
+    endgroup
+
     // constructor function
     function new(string name="apb_scoreboard", uvm_component parent);
         super.new(name, parent);
         // create analysis ports
         ap_drv2scb = new("ap_drv2scb", this);
         ap_mntr2scb = new("ap_mntr2scb", this);
+        apb_cg = new(); // [Added for Coverage]
     endfunction: new
     
     // build_phase
@@ -49,6 +69,10 @@ class apb_scoreboard extends uvm_scoreboard;
         
         // push the expected seq_item in queue
         exp_seq_item_q.push_back(item);
+
+        // [Added for Coverage] sample write transaction
+        cov_item = item;
+        apb_cg.sample();
     endfunction: write_drv2scb
     
     // monitor to scoreboard write function
@@ -59,6 +83,10 @@ class apb_scoreboard extends uvm_scoreboard;
         
         // push captured seq_item into queue
         rcvd_seq_item_q.push_back(item);
+
+        // [Added for Coverage] sample read transaction
+        cov_item = item;
+        apb_cg.sample();
     endfunction: write_mntr2scb
     
     // compare packets
@@ -83,4 +111,12 @@ class apb_scoreboard extends uvm_scoreboard;
         // push exp_pkt in queue
         exp_seq_item_q.push_back(exp_seq_item);
     endfunction: construct_nd_push_exp_pkt
+
+    // report functional coverage at the end of simulation
+    virtual function void report_phase(uvm_phase phase);
+        super.report_phase(phase);
+        `uvm_info("COV_REPORT", "==========================================", UVM_LOW)
+        `uvm_info("COV_REPORT", $sformatf("Functional Coverage = %0.2f%%", apb_cg.get_coverage()), UVM_LOW)
+        `uvm_info("COV_REPORT", "==========================================", UVM_LOW)
+    endfunction: report_phase
 endclass: apb_scoreboard
