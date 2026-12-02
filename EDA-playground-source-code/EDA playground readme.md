@@ -9,4 +9,4 @@ https://edaplayground.com/x/72J2
 
 3. press "Run" at topside  toolbar
 
-![uvm556](../img/add46.jpg)
+
