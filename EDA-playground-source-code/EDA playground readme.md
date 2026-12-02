@@ -1,7 +1,7 @@
 ### EDA playground guide
 
 
-https://www.edaplayground.com/x/BSzW
+https://edaplayground.com/x/72J2
 
 1. put file of folder "left side"  in the left side text editor of EDA playground website 
 
