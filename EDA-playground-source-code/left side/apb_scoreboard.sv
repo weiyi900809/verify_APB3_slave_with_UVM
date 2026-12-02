@@ -7,15 +7,14 @@
 class apb_scoreboard extends uvm_scoreboard;
     `uvm_component_utils(apb_scoreboard)
     
-    apb_seq_item            exp_seq_item;       // expected data queue
-    apb_seq_item            exp_seq_item_q[$];  // expected seq_item_data_q
-    apb_seq_item            rcvd_seq_item_q[$]; // received seq_item_data_q
+    bit [`DATA_WIDTH-1:0]   ref_mem [0:`APB_SRAM_SIZE-1]; // 64-byte reference memory model
+    apb_seq_item            rcvd_seq_item_q[$];           // received seq_item queue from monitor
     
     // analysis port declaration
     uvm_analysis_imp_drv2scb#(apb_seq_item, apb_scoreboard)     ap_drv2scb;     // driver to scoreboard
-    uvm_analysis_imp_mntr2scb#(apb_seq_item, apb_scoreboard)    ap_mntr2scb;    /// monitor to scoreboard
+    uvm_analysis_imp_mntr2scb#(apb_seq_item, apb_scoreboard)    ap_mntr2scb;    // monitor to scoreboard
 
-    //  Functional Coverage group
+    // Functional Coverage group
     apb_seq_item cov_item;
 
     covergroup apb_cg;
@@ -53,12 +52,25 @@ class apb_scoreboard extends uvm_scoreboard;
         super.connect_phase(phase);
     endfunction: connect_phase
     
-    // run_phase
+    // run_phase: pop monitor read packets and compare against reference memory
     virtual task run_phase(uvm_phase phase);
-        apb_seq_item  exp_pkt, rcvd_pkt;
+        apb_seq_item exp_pkt, rcvd_pkt;
         super.run_phase(phase);
-        
-     
+
+        forever begin
+            wait (rcvd_seq_item_q.size() > 0);
+            rcvd_pkt = rcvd_seq_item_q.pop_front();
+
+            if (rcvd_pkt.ADDR >= `APB_SRAM_SIZE) begin
+                continue;
+            end
+
+            exp_pkt = apb_seq_item::type_id::create("exp_pkt");
+            exp_pkt.ADDR = rcvd_pkt.ADDR;
+            exp_pkt.DATA = ref_mem[rcvd_pkt.ADDR];
+
+            compare_pkt(exp_pkt, rcvd_pkt);
+        end
     endtask: run_phase
     
     // driver to scoreboard write function
@@ -67,8 +79,10 @@ class apb_scoreboard extends uvm_scoreboard;
         `uvm_info("SCB", $sformatf("Seq_item written from driver: \n"), UVM_LOW)
         item.print();
         
-        // push the expected seq_item in queue
-        exp_seq_item_q.push_back(item);
+        // update reference memory only for valid in-range writes
+        if (item.op_type == WRITE && item.ADDR < `APB_SRAM_SIZE) begin
+            ref_mem[item.ADDR] = item.DATA;
+        end
 
         // [Added for Coverage] sample write transaction
         cov_item = item;
@@ -91,9 +105,12 @@ class apb_scoreboard extends uvm_scoreboard;
     
     // compare packets
     function void compare_pkt(input apb_seq_item exp_pkt, apb_seq_item rcvd_pkt);
-        if(exp_pkt.ADDR == rcvd_pkt.ADDR) begin
-            if(exp_pkt.DATA != rcvd_pkt.DATA) begin
+        if (exp_pkt.ADDR == rcvd_pkt.ADDR) begin
+            if (exp_pkt.DATA != rcvd_pkt.DATA) begin
                 `uvm_error("DATA MISMATCH ERROR", $sformatf("SCB:: For ADDR: %0h Expecting DATA:%0h but Received DATA: %0h", exp_pkt.ADDR, exp_pkt.DATA, rcvd_pkt.DATA))
+            end
+            else begin
+                `uvm_info("SCB_MATCH", $sformatf("ADDR=0x%0h DATA=0x%0h matched", exp_pkt.ADDR, rcvd_pkt.DATA), UVM_MEDIUM)
             end
         end
         else begin
@@ -101,15 +118,11 @@ class apb_scoreboard extends uvm_scoreboard;
         end
     endfunction: compare_pkt
     
-    // construct expected data pkt
+    // update reference memory directly (kept for compatibility with other tests)
     function void construct_nd_push_exp_pkt(input reg [`ADDR_WIDTH-1:0] ADDR, input reg [`DATA_WIDTH-1:0] DATA);
-        // construct seq_item
-        exp_seq_item = apb_seq_item::type_id::create("exp_seq_item");
-        // add exp value to fields
-        exp_seq_item.ADDR = ADDR;
-        exp_seq_item.DATA = DATA;
-        // push exp_pkt in queue
-        exp_seq_item_q.push_back(exp_seq_item);
+        if (ADDR < `APB_SRAM_SIZE) begin
+            ref_mem[ADDR] = DATA;
+        end
     endfunction: construct_nd_push_exp_pkt
 
     // [Added for Coverage] report functional coverage at the end of simulation

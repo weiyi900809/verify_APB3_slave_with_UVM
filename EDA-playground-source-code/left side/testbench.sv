@@ -59,4 +59,5 @@ module tb_top();
       $dumpfile("dump.vcd");
       $dumpvars;
   	end
+  	
 endmodule: tb_top

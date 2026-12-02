@@ -22,7 +22,9 @@ class apb_rand_reg_write_read_test extends apb_base_test;
         phase.raise_objection(this);
             // 寫滿全部 64 個位址 (0x00 ~ 0x3F) 搭配隨機資料
             for(int i=0; i < `APB_SRAM_SIZE; i++) begin
-                wr_data_2_mem(i, i, 0, 1);
+              	wr_data_2_mem(i, i, 0, 1);
+				//第一個參數是addr 第二參數是data 
+				//第三參數是要不要random addr 第四參數是要不要random data
             end
             // 讀回全部 64 個位址進行比對
             for(int i=0; i < `APB_SRAM_SIZE; i++) begin
@@ -34,8 +36,8 @@ class apb_rand_reg_write_read_test extends apb_base_test;
             wr_data_2_mem(8'h3F, 8'hFF, 0, 0);
             rd_data_4m_mem(8'h3F, 0);
 
-			// 4. 越界位址負向測試 (驗證 paddr[7:6] 與 PSLVERR)
-            // 4a. 定向測試關鍵越界邊界：0x40 (第一個越界), 0x80 (MSB=1), 0xFF (最大越界)
+			// error signal 測試
+            // a. directed test：0x40 , 0x80, 0xFF 
             send_err_txn(8'h40, WRITE, 0);
             send_err_txn(8'h40, READ,  0);
             send_err_txn(8'h80, WRITE, 0);
@@ -43,13 +45,13 @@ class apb_rand_reg_write_read_test extends apb_base_test;
             send_err_txn(8'hFF, WRITE, 0);
             send_err_txn(8'hFF, READ,  0);
 
-            // 4b. 隨機越界讀寫 (0x40 ~ 0xFF)
+            // b. random test：(0x40 ~ 0xFF)
             repeat (10) begin
-                send_err_txn(8'h00, WRITE, 1);
-                send_err_txn(8'h00, READ,  1);
+              send_err_txn(8'h00, WRITE, 1);//第三參數是 要不要隨機addr 1就是要 0是不要
+              send_err_txn(8'h00, READ,  1);//前面的8'h00自動忽略 那個是directed addr
             end
 
-            // 4c. 錯誤復原測試：越界報錯後，確認合法位址讀寫仍可正常運作且沒被誤寫蓋掉
+            // c. 非法addr報錯後，確認合法addr讀寫仍可正常運作
             rd_data_4m_mem(8'h00, 0);
             wr_data_2_mem(8'h01, 8'h5A, 0, 0);
             rd_data_4m_mem(8'h01, 0);

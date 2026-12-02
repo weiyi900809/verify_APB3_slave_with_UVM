@@ -77,9 +77,6 @@ class apb_monitor extends uvm_monitor;
             // -----------------------------------------------------------------
             // Phase 3: Sample Data, Check PSLVERR (Bidirectional), and Write to Analysis Port
             // -----------------------------------------------------------------
-            // -----------------------------------------------------------------
-            // Phase 3: Sample Data, Check PSLVERR (Bidirectional), and Write to Analysis Port
-            // -----------------------------------------------------------------
             begin
                 bit is_oob = (item.ADDR >= `APB_SRAM_SIZE);
 
