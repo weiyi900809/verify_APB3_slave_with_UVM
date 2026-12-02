@@ -12,7 +12,7 @@ package apb_pkg;
     `include "apb_base_sequence.sv"
     `include "apb_rd_sequence.sv"
     `include "apb_wr_sequence.sv"
-    
+    `include "apb_err_sequence.sv"   
 
 
   	`include "apb_mstr_sequencer.sv"

@@ -15,7 +15,7 @@ class apb_scoreboard extends uvm_scoreboard;
     uvm_analysis_imp_drv2scb#(apb_seq_item, apb_scoreboard)     ap_drv2scb;     // driver to scoreboard
     uvm_analysis_imp_mntr2scb#(apb_seq_item, apb_scoreboard)    ap_mntr2scb;    /// monitor to scoreboard
 
-    // [Added for Coverage] Functional Coverage group
+    //  Functional Coverage group
     apb_seq_item cov_item;
 
     covergroup apb_cg;
@@ -112,7 +112,7 @@ class apb_scoreboard extends uvm_scoreboard;
         exp_seq_item_q.push_back(exp_seq_item);
     endfunction: construct_nd_push_exp_pkt
 
-    // report functional coverage at the end of simulation
+    // [Added for Coverage] report functional coverage at the end of simulation
     virtual function void report_phase(uvm_phase phase);
         super.report_phase(phase);
         `uvm_info("COV_REPORT", "==========================================", UVM_LOW)

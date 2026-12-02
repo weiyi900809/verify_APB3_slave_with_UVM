@@ -85,6 +85,14 @@ interface apb_interface (input logic PCLK);
         @(posedge PCLK) disable iff(!PRESETn)
         (PSEL && PENABLE && PWRITE) |-> !$isunknown(PWDATA);
     endproperty
+    
+  	// Check 4: PSLVERR is only valid when PSEL, PENABLE, and PREADY are all High (AMBA APB Spec)
+    property p_pslverr_valid;
+        @(posedge PCLK) disable iff(!PRESETn)
+        PSLVERR |-> (PSEL && PENABLE && PREADY);
+    endproperty
+
+    assert property(p_pslverr_valid) else $error("APB Violation: PSLVERR asserted outside valid Access completion");
 
     // Activate assertions
     assert property(p_psel_valid)       else $error("APB Violation: PENABLE not asserted after PSEL");

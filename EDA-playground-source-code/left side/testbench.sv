@@ -9,6 +9,8 @@
 `include "apb_interface.sv"
 
 import apb_pkg::*;
+import uvm_pkg::*;
+
 
 module tb_top();
 

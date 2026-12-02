@@ -169,4 +169,19 @@ class apb_base_test extends uvm_test;
         // start the sequence
         wr_seq.start(apb_env.apb_mstr_agnt.apb_mstr_seqr);
     endtask: generate_mem_wr_err*/
+
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////
+    // task: send_err_txn
+    // Description: Initiate read/write transfer with out-of-bound address (0x40 ~ 0xFF) to test PSLVERR
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////
+    task send_err_txn(input [`ADDR_WIDTH-1:0] addr, input op_type_e op_type, input bit rand_addr);
+        apb_err_sequence err_seq;
+        err_seq = apb_err_sequence::type_id::create("err_seq");
+        err_seq.addr      = addr;
+        err_seq.op_type   = op_type;
+        err_seq.rand_addr = rand_addr;
+        err_seq.start(apb_env.apb_mstr_agnt.apb_mstr_seqr);
+    endtask: send_err_txn
+
 endclass : apb_base_test
