@@ -13,8 +13,8 @@ module apb_slave (
     output reg                    pready,   // Ready signal to master
     output reg                    pslverr   // Error signal to master
 );
-
-    localparam int MEM_IDX_W = $clog2(`APB_SRAM_SIZE);
+ 
+  localparam int MEM_IDX_W = $clog2(`APB_SRAM_SIZE);//// 64-byte SRAM index寬度 (6-bit)，切出低位 避免 8-bit paddr width 不匹配 
 
     // Internal memory: 64 bytes (valid address: 0x00 ~ 0x3F)
     reg [`DATA_WIDTH-1:0] memory [0:`APB_SRAM_SIZE-1];
