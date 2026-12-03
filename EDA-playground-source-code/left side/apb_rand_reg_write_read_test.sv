@@ -33,7 +33,11 @@ class apb_rand_reg_write_read_test extends apb_base_test;
             // 測邊界addr與corner 資料 (0x00 與 0xFF)
             wr_data_2_mem(8'h00, 8'h00, 0, 0);
             rd_data_4m_mem(8'h00, 0);
+      		wr_data_2_mem(8'h00, 8'hFF, 0, 0);
+            rd_data_4m_mem(8'h00, 0);
             wr_data_2_mem(8'h3F, 8'hFF, 0, 0);
+            rd_data_4m_mem(8'h3F, 0);
+      		wr_data_2_mem(8'h3F, 8'h00, 0, 0);
             rd_data_4m_mem(8'h3F, 0);
 
 			// error signal 測試
